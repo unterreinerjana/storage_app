@@ -6,31 +6,34 @@
 
 .app-content {
   flex: 1;
-  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  padding-top: calc(56px + env(safe-area-inset-top));
 }
 
-.bottom-nav {
+.top-nav {
   position: fixed;
+  top: 0;
   right: 0;
-  bottom: 0;
   left: 0;
   display: flex;
-  border-top: 1px solid light-dark(#e5e4e7, #2e303a);
-  background: light-dark(#ffffff, #16171d);
-  padding-bottom: env(safe-area-inset-bottom);
+  max-width: 30rem;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding-top: env(safe-area-inset-top);
 }
 
-.bottom-nav-link {
+.top-nav-link {
   display: flex;
   flex: 1;
   min-height: 56px;
   align-items: center;
   justify-content: center;
-  color: inherit;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.bottom-nav-link.active {
-  font-weight: 600;
+.top-nav-link.active {
+  color: var(--color-accent);
 }

@@ -9,10 +9,23 @@ export function SettingsPage() {
     <main>
       <h1>Mehr</h1>
       {session && <p>Angemeldet als {session.user.email}</p>}
-      <p>
-        <Link to="/kategorien">Kategorien verwalten</Link>
-      </p>
-      <button type="button" onClick={() => supabase.auth.signOut()}>
+      <ul>
+        <li>
+          <Link to="/verlauf" className="nav-row">
+            Letzte Aktivitäten
+          </Link>
+        </li>
+        <li>
+          <Link to="/kategorien" className="nav-row">
+            Kategorien verwalten
+          </Link>
+        </li>
+      </ul>
+      <button
+        type="button"
+        className="btn-secondary"
+        onClick={() => supabase.auth.signOut()}
+      >
         Abmelden
       </button>
     </main>

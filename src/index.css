@@ -6,6 +6,23 @@
     Roboto,
     sans-serif;
   -webkit-font-smoothing: antialiased;
+
+  --color-accent: light-dark(#2563a8, #7cb0e0);
+  --color-accent-contrast: light-dark(#ffffff, #0d1721);
+  --color-bg: light-dark(#f5f8fb, #141c26);
+  --color-surface: light-dark(#ffffff, #1f2a37);
+  --color-text: light-dark(#1c2733, #e8eef4);
+  --color-text-muted: light-dark(#51606f, #9fb0bf);
+  --color-border: light-dark(#b9c8d6, #465a6b);
+  --color-danger: light-dark(#a13a2b, #e0685a);
+  /* Weißer Text reicht bei der helleren Dark-Mode-Gefahrenfarbe nicht für
+     AA-Kontrast (nur 3.3:1) - dort dunklen Text verwenden statt Weiß. */
+  --color-danger-contrast: light-dark(#ffffff, #1c1815);
+
+  --radius: 0.6rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
 }
 
 *,
@@ -17,14 +34,158 @@
 body {
   margin: 0;
   min-height: 100dvh;
-}
-
-h1 {
-  font-size: 1.5rem;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 main {
-  padding: 1rem;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md);
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+h1 {
+  margin: 0 0 var(--space-md);
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: var(--space-lg) 0 var(--space-sm);
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0 0 var(--space-md);
+}
+
+small {
+  color: var(--color-text-muted);
+}
+
+a {
+  color: var(--color-accent);
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.65rem 0.75rem;
+  /* Mindestens 16px, sonst zoomt iOS Safari beim Fokussieren in das Feld hinein. */
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+input[type='search'] {
+  appearance: none;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button.btn-secondary {
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+button.btn-danger {
+  color: var(--color-danger-contrast);
+  background: var(--color-danger);
+}
+
+main ul {
+  padding: 0;
+  margin: 0 0 var(--space-md);
+  list-style: none;
+}
+
+main li {
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+main li:last-child {
+  border-bottom: none;
+}
+
+/* Navigations-Listen (Räume -> Kartons -> Kartondetail): der ganze Link wird
+   zur Tap-Fläche, kein reiner Inline-Textlink. Bewusst eine eigene Klasse statt
+   "main li a", da manche Listenelemente (z.B. Suchergebnisse) einen Link nur
+   inline neben anderem Text enthalten und dort normale Link-Optik behalten sollen. */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav-row::after {
+  content: '›';
+  color: var(--color-text-muted);
+}
+
+.cta-link {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--space-md);
+  padding: 0.65rem 1.1rem;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+  border-radius: var(--radius);
+}
+
+[role='alert'] {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-danger-contrast);
+  background: var(--color-danger);
+  border-radius: var(--radius);
 }
 
 @media print {

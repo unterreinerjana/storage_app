@@ -95,7 +95,11 @@ export function BoxDetailPage() {
                 QR-Code herunterladen
               </a>{' '}
               ·{' '}
-              <button type="button" onClick={() => window.print()}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => window.print()}
+              >
                 Drucken
               </button>
             </p>

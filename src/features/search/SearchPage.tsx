@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { useCategories } from '../categories/categoriesApi'
 import { useBoxes } from '../boxes/boxesApi'
 import { useRooms } from '../rooms/roomsApi'
@@ -109,7 +110,10 @@ export function SearchPage() {
               <strong>{result.name}</strong> – {result.quantity}× (
               {result.categoryName})
               <br />
-              {result.boxLabel} ({result.boxId}), {result.roomName}
+              <Link to={`/kartons/${result.boxId}`}>
+                {result.boxLabel} ({result.boxId})
+              </Link>
+              , {result.roomName}
               {result.locationDetail && <> – {result.locationDetail}</>}
             </li>
           ))}

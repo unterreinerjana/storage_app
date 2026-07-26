@@ -11,23 +11,23 @@ const NAV_ITEMS = [
 export function AppLayout() {
   return (
     <div className="app-layout">
-      <div className="app-content">
-        <Outlet />
-      </div>
-      <nav className="bottom-nav" aria-label="Hauptnavigation">
+      <nav className="top-nav" aria-label="Hauptnavigation">
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
             className={({ isActive }) =>
-              `bottom-nav-link${isActive ? ' active' : ''}`
+              `top-nav-link${isActive ? ' active' : ''}`
             }
           >
             {item.label}
           </NavLink>
         ))}
       </nav>
+      <div className="app-content">
+        <Outlet />
+      </div>
     </div>
   )
 }

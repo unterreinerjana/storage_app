@@ -1,5 +1,7 @@
+import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 import { useBoxes } from '../boxes/boxesApi'
+import { useBoxQuantities } from '../inventory/inventoryApi'
 import { useRoom } from './roomsApi'
 
 export function RoomDetailPage() {
@@ -10,6 +12,15 @@ export function RoomDetailPage() {
     error: roomError,
   } = useRoom(roomId)
   const { data: boxes, isPending: boxesPending } = useBoxes(roomId)
+  const { data: boxQuantities } = useBoxQuantities()
+
+  const quantityByBox = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const row of boxQuantities ?? []) {
+      map.set(row.boxId, (map.get(row.boxId) ?? 0) + row.quantity)
+    }
+    return map
+  }, [boxQuantities])
 
   return (
     <main>
@@ -29,19 +40,18 @@ export function RoomDetailPage() {
             <ul>
               {boxes.map((box) => (
                 <li key={box.id}>
-                  <Link to={`/kartons/${box.id}`}>
-                    {box.label} ({box.id})
+                  <Link to={`/kartons/${box.id}`} className="nav-row">
+                    {box.label} ({box.id}, {quantityByBox.get(box.id) ?? 0}{' '}
+                    Artikel)
                   </Link>
                 </li>
               ))}
             </ul>
           )}
 
-          <p>
-            <Link to={`/kartons/neu?roomId=${room.id}`}>
-              Neuen Karton anlegen
-            </Link>
-          </p>
+          <Link to={`/kartons/neu?roomId=${room.id}`} className="cta-link">
+            Neuen Karton anlegen
+          </Link>
         </>
       )}
     </main>

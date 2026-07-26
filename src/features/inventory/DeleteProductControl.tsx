@@ -17,7 +17,11 @@ export function DeleteProductControl({
 
   if (!confirming) {
     return (
-      <button type="button" onClick={() => setConfirming(true)}>
+      <button
+        type="button"
+        className="btn-danger"
+        onClick={() => setConfirming(true)}
+      >
         Endgültig löschen
       </button>
     )
@@ -29,12 +33,17 @@ export function DeleteProductControl({
       gemacht werden und entfernt den Gegenstand aus allen Kartons.{' '}
       <button
         type="button"
+        className="btn-danger"
         onClick={handleConfirm}
         disabled={deleteProduct.isPending}
       >
         {deleteProduct.isPending ? 'Wird gelöscht…' : 'Ja, endgültig löschen'}
       </button>{' '}
-      <button type="button" onClick={() => setConfirming(false)}>
+      <button
+        type="button"
+        className="btn-secondary"
+        onClick={() => setConfirming(false)}
+      >
         Abbrechen
       </button>
       {deleteProduct.isError && <p role="alert">Löschen fehlgeschlagen.</p>}

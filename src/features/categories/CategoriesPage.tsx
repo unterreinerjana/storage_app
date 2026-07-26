@@ -46,8 +46,12 @@ function CategoryRow({ category }: { category: Category }) {
           />
           <button type="submit" disabled={updateCategory.isPending}>
             Speichern
-          </button>
-          <button type="button" onClick={() => setEditing(false)}>
+          </button>{' '}
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setEditing(false)}
+          >
             Abbrechen
           </button>
         </form>
@@ -58,11 +62,16 @@ function CategoryRow({ category }: { category: Category }) {
   return (
     <li>
       {category.name}{' '}
-      <button type="button" onClick={() => setEditing(true)}>
+      <button
+        type="button"
+        className="btn-secondary"
+        onClick={() => setEditing(true)}
+      >
         Bearbeiten
       </button>{' '}
       <button
         type="button"
+        className="btn-danger"
         onClick={handleDelete}
         disabled={deleteCategory.isPending}
       >

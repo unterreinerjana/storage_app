@@ -89,7 +89,11 @@ export function AddItemForm({
         <ul>
           {suggestions.map((product) => (
             <li key={product.id}>
-              <button type="button" onClick={() => selectSuggestion(product)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => selectSuggestion(product)}
+              >
                 „{product.name}“ übernehmen
               </button>
             </li>
@@ -99,7 +103,11 @@ export function AddItemForm({
       {selectedProduct && (
         <p>
           Bestehendes Produkt ausgewählt.{' '}
-          <button type="button" onClick={() => setSelectedProduct(null)}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setSelectedProduct(null)}
+          >
             Stattdessen neues Produkt anlegen
           </button>
         </p>
@@ -171,7 +179,7 @@ export function AddItemForm({
       <button type="submit" disabled={addItem.isPending}>
         {addItem.isPending ? 'Wird eingelagert…' : 'Einlagern'}
       </button>{' '}
-      <button type="button" onClick={onDone}>
+      <button type="button" className="btn-secondary" onClick={onDone}>
         Abbrechen
       </button>
     </form>

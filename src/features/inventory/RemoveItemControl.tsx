@@ -48,7 +48,11 @@ export function RemoveItemControl({
       <button type="submit" disabled={removeItem.isPending}>
         Bestätigen
       </button>{' '}
-      <button type="button" onClick={() => setOpen(false)}>
+      <button
+        type="button"
+        className="btn-secondary"
+        onClick={() => setOpen(false)}
+      >
         Abbrechen
       </button>
       {removeItem.isError && <p role="alert">Entnahme fehlgeschlagen.</p>}

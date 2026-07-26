@@ -18,8 +18,8 @@ export default defineConfig({
         description:
           'Private Verwaltung von Lagerorten und Kartons mit QR-Codes.',
         lang: 'de',
-        theme_color: '#8a5a3b',
-        background_color: '#8a5a3b',
+        theme_color: '#2563a8',
+        background_color: '#2563a8',
         display: 'standalone',
         icons: [
           {

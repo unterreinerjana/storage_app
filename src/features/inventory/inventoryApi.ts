@@ -49,6 +49,25 @@ export function useBoxInventory(boxId: string | undefined) {
   })
 }
 
+export interface BoxQuantity {
+  boxId: string
+  quantity: number
+}
+
+async function fetchBoxQuantities(): Promise<BoxQuantity[]> {
+  const { data, error } = await supabase
+    .from('inventory')
+    .select('box_id, quantity')
+  if (error) throw error
+  return data.map((row) => ({ boxId: row.box_id, quantity: row.quantity }))
+}
+
+// Für Artikel-Anzahlen in Übersichten (Räume, Kartons je Raum): eine schlanke
+// Abfrage ohne Produkt-/Kategorie-Join, da dort nur Mengen je Karton gebraucht werden.
+export function useBoxQuantities() {
+  return useQuery({ queryKey: ['boxQuantities'], queryFn: fetchBoxQuantities })
+}
+
 export interface FormerBoxProduct {
   productId: string
   name: string
@@ -94,6 +113,7 @@ function invalidateBoxQueries(
   queryClient.invalidateQueries({ queryKey: ['boxInventory', boxId] })
   queryClient.invalidateQueries({ queryKey: ['boxFormerContents', boxId] })
   queryClient.invalidateQueries({ queryKey: ['products'] })
+  queryClient.invalidateQueries({ queryKey: ['boxQuantities'] })
 }
 
 export type AddItemInput = { boxId: string; quantity: number } & (
@@ -150,6 +170,7 @@ export function useDeleteProduct() {
       queryClient.invalidateQueries({ queryKey: ['boxFormerContents'] })
       queryClient.invalidateQueries({ queryKey: ['products'] })
       queryClient.invalidateQueries({ queryKey: ['searchIndex'] })
+      queryClient.invalidateQueries({ queryKey: ['boxQuantities'] })
     },
   })
 }
