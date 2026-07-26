@@ -27,7 +27,7 @@ Details siehe `Aufgabenstellung_storage_app.md`.
 ## Sicherheit (nicht verhandelbar)
 
 - Niemals den Supabase `service_role`-Key im Frontend oder Repository verwenden –
-  nur URL + `anon`-Key (öffentlich, das ist bei Supabase so vorgesehen).
+  nur URL + Publishable Key (öffentlich, das ist bei Supabase so vorgesehen).
 - Jede Tabelle MUSS Row Level Security aktiviert haben, inkl. Verlaufs-/Hilfstabellen.
   Kein neues Table ohne begleitende RLS-Policy.
 - Keine echten Zugangsdaten oder API-Keys committen. `.env.example` enthält nur
@@ -69,7 +69,7 @@ Details siehe `Aufgabenstellung_storage_app.md`.
 - Migrationen werden nicht automatisch gegen Supabase ausgerollt – nach jeder neuen
   Migration in der PR-Beschreibung vermerken, welcher SQL-Befehl manuell im
   Supabase-Dashboard/CLI auszuführen ist.
-- Umgebungsvariablen (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) kommen aus
+- Umgebungsvariablen (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) kommen aus
   GitHub-Repository-Variablen/-Secrets, niemals hartkodiert.
 
 ## Was NICHT ohne Rücksprache getan werden soll

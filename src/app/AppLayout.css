@@ -1,0 +1,36 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app-content {
+  flex: 1;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  border-top: 1px solid light-dark(#e5e4e7, #2e303a);
+  background: light-dark(#ffffff, #16171d);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-nav-link {
+  display: flex;
+  flex: 1;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.bottom-nav-link.active {
+  font-weight: 600;
+}

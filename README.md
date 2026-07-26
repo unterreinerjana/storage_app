@@ -34,7 +34,7 @@ npm run dev
 ## Umgebungsvariablen
 
 Siehe [`.env.example`](./.env.example). Echte Werte in eine lokale, nicht
-versionierte `.env.local` eintragen (Supabase-Projekt-URL + Anon-Key aus dem
+versionierte `.env.local` eintragen (Supabase-Projekt-URL + Publishable Key aus dem
 Supabase-Dashboard → Project Settings → API).
 
 ## Status

@@ -19,5 +19,5 @@ bestehende Dateien werden nicht nachträglich verändert.
    deaktivieren (kein öffentliches Self-Signup, siehe `CLAUDE.md`).
 2. **Authentication → Users → Add user**: die 1–wenigen Konten anlegen,
    "Auto Confirm User" aktivieren.
-3. Projekt-URL und `anon`-Key aus **Project Settings → API** in die lokale
+3. Projekt-URL und Publishable Key aus **Project Settings → API** in die lokale
    `.env.local` eintragen (siehe `.env.example` im Projekt-Root).
