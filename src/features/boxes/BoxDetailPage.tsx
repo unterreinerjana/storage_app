@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
+import { useCategories } from '../categories/categoriesApi'
+import { AddItemForm } from '../inventory/AddItemForm'
+import {
+  useBoxFormerContents,
+  useBoxInventory,
+} from '../inventory/inventoryApi'
+import { RemoveItemControl } from '../inventory/RemoveItemControl'
 import { generateBoxQrDataUrl } from '../../lib/qrcode/generateBoxQrDataUrl'
 import { useRoom } from '../rooms/roomsApi'
 import { useBox } from './boxesApi'
@@ -33,6 +40,19 @@ export function BoxDetailPage() {
   const { data: box, isPending: boxPending, error: boxError } = useBox(boxId)
   const { data: room } = useRoom(box?.room_id)
   const qrDataUrl = useBoxQrCode(box?.id)
+  const { data: categories } = useCategories()
+  const { data: inventory, isPending: inventoryPending } =
+    useBoxInventory(boxId)
+  const { data: formerContents } = useBoxFormerContents(boxId)
+  const [showAddForm, setShowAddForm] = useState(false)
+
+  const categoryNameById = useMemo(
+    () =>
+      new Map(
+        (categories ?? []).map((category) => [category.id, category.name]),
+      ),
+    [categories],
+  )
 
   return (
     <main>
@@ -81,7 +101,52 @@ export function BoxDetailPage() {
           )}
 
           <h2>Inhalt</h2>
-          <p>Die Verwaltung der Gegenstände folgt in Kürze.</p>
+
+          {inventoryPending && <p>Lädt…</p>}
+          {inventory && inventory.length === 0 && (
+            <p>Aktuell keine Gegenstände in diesem Karton.</p>
+          )}
+
+          {inventory && inventory.length > 0 && (
+            <ul>
+              {inventory.map((item) => (
+                <li key={item.productId}>
+                  {item.name} ({item.quantity}×,{' '}
+                  {categoryNameById.get(item.categoryId) ?? '—'})
+                  {item.note && <> – {item.note}</>}{' '}
+                  <RemoveItemControl
+                    boxId={box.id}
+                    productId={item.productId}
+                    currentQuantity={item.quantity}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {showAddForm ? (
+            <AddItemForm boxId={box.id} onDone={() => setShowAddForm(false)} />
+          ) : (
+            <p>
+              <button type="button" onClick={() => setShowAddForm(true)}>
+                + Gegenstand einlagern
+              </button>
+            </p>
+          )}
+
+          {formerContents && formerContents.length > 0 && (
+            <>
+              <h2>Früher enthalten</h2>
+              <ul>
+                {formerContents.map((product) => (
+                  <li key={product.productId}>
+                    {product.name} (
+                    {categoryNameById.get(product.categoryId) ?? '—'})
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
     </main>

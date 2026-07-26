@@ -12,6 +12,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { BoxDetailPage } from './features/boxes/BoxDetailPage'
 import { NewBoxPage } from './features/boxes/NewBoxPage'
+import { CategoriesPage } from './features/categories/CategoriesPage'
 import { NewRoomPage } from './features/rooms/NewRoomPage'
 import { RoomDetailPage } from './features/rooms/RoomDetailPage'
 import { RoomsPage } from './features/rooms/RoomsPage'
@@ -66,6 +67,7 @@ function App() {
                 <Route path="/kartons/neu" element={<NewBoxPage />} />
                 <Route path="/kartons/:boxId" element={<BoxDetailPage />} />
                 <Route path="/suche" element={<SearchPage />} />
+                <Route path="/kategorien" element={<CategoriesPage />} />
                 <Route path="/einstellungen" element={<SettingsPage />} />
               </Route>
             </Route>

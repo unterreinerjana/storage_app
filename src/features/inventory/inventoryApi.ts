@@ -1,0 +1,159 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { supabase } from '../../lib/supabaseClient'
+
+export interface BoxInventoryItem {
+  productId: string
+  name: string
+  note: string | null
+  categoryId: string
+  quantity: number
+}
+
+async function fetchBoxInventory(boxId: string): Promise<BoxInventoryItem[]> {
+  const { data: inventoryRows, error: inventoryError } = await supabase
+    .from('inventory')
+    .select('product_id, quantity')
+    .eq('box_id', boxId)
+  if (inventoryError) throw inventoryError
+  if (inventoryRows.length === 0) return []
+
+  const productIds = inventoryRows.map((row) => row.product_id)
+  const { data: products, error: productsError } = await supabase
+    .from('products')
+    .select('id, name, note, category_id')
+    .in('id', productIds)
+  if (productsError) throw productsError
+
+  const productById = new Map(products.map((product) => [product.id, product]))
+
+  return inventoryRows.flatMap((row) => {
+    const product = productById.get(row.product_id)
+    if (!product) return []
+    return [
+      {
+        productId: product.id,
+        name: product.name,
+        note: product.note,
+        categoryId: product.category_id,
+        quantity: row.quantity,
+      },
+    ]
+  })
+}
+
+export function useBoxInventory(boxId: string | undefined) {
+  return useQuery({
+    queryKey: ['boxInventory', boxId],
+    queryFn: () => fetchBoxInventory(boxId as string),
+    enabled: Boolean(boxId),
+  })
+}
+
+export interface FormerBoxProduct {
+  productId: string
+  name: string
+  categoryId: string
+}
+
+async function fetchBoxFormerContents(
+  boxId: string,
+): Promise<FormerBoxProduct[]> {
+  const { data: rows, error: rowsError } = await supabase
+    .from('box_former_contents')
+    .select('product_id')
+    .eq('box_id', boxId)
+  if (rowsError) throw rowsError
+  if (rows.length === 0) return []
+
+  const productIds = rows.map((row) => row.product_id)
+  const { data: products, error: productsError } = await supabase
+    .from('products')
+    .select('id, name, category_id')
+    .in('id', productIds)
+  if (productsError) throw productsError
+
+  return products.map((product) => ({
+    productId: product.id,
+    name: product.name,
+    categoryId: product.category_id,
+  }))
+}
+
+export function useBoxFormerContents(boxId: string | undefined) {
+  return useQuery({
+    queryKey: ['boxFormerContents', boxId],
+    queryFn: () => fetchBoxFormerContents(boxId as string),
+    enabled: Boolean(boxId),
+  })
+}
+
+function invalidateBoxQueries(
+  queryClient: ReturnType<typeof useQueryClient>,
+  boxId: string,
+) {
+  queryClient.invalidateQueries({ queryKey: ['boxInventory', boxId] })
+  queryClient.invalidateQueries({ queryKey: ['boxFormerContents', boxId] })
+  queryClient.invalidateQueries({ queryKey: ['products'] })
+}
+
+export type AddItemInput = { boxId: string; quantity: number } & (
+  | { kind: 'existing'; productId: string }
+  | { kind: 'new'; name: string; categoryId: string; note: string | null }
+)
+
+// Bestandsänderung + inventory_events-Eintrag laufen serverseitig atomar in
+// einer Transaktion (RPC add_inventory_item), nicht als getrennte Requests.
+export function useAddItem() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['inventory', 'add'],
+    mutationFn: async (input: AddItemInput): Promise<void> => {
+      const { error } =
+        input.kind === 'existing'
+          ? await supabase.rpc('add_inventory_item', {
+              p_box_id: input.boxId,
+              p_quantity: input.quantity,
+              p_product_id: input.productId,
+            })
+          : await supabase.rpc('add_inventory_item', {
+              p_box_id: input.boxId,
+              p_quantity: input.quantity,
+              p_new_product_name: input.name,
+              p_new_product_category_id: input.categoryId,
+              p_new_product_note: input.note,
+            })
+      if (error) throw error
+    },
+    onSuccess: (_data, input) => {
+      invalidateBoxQueries(queryClient, input.boxId)
+    },
+  })
+}
+
+export interface RemoveItemInput {
+  boxId: string
+  productId: string
+  quantityToRemove: number
+}
+
+// Bestandsänderung + inventory_events-Eintrag laufen serverseitig atomar in
+// einer Transaktion (RPC remove_inventory_item), nicht als getrennte Requests.
+export function useRemoveItem() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['inventory', 'remove'],
+    mutationFn: async (input: RemoveItemInput): Promise<void> => {
+      const { error } = await supabase.rpc('remove_inventory_item', {
+        p_box_id: input.boxId,
+        p_product_id: input.productId,
+        p_quantity: input.quantityToRemove,
+      })
+      if (error) throw error
+    },
+    onSuccess: (_data, input) => {
+      invalidateBoxQueries(queryClient, input.boxId)
+    },
+  })
+}

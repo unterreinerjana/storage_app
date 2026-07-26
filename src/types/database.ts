@@ -148,6 +148,25 @@ export interface Database {
         Args: { p_room_id: string; p_room_code: string }
         Returns: string
       }
+      add_inventory_item: {
+        Args: {
+          p_box_id: string
+          p_quantity: number
+          p_product_id?: string | null
+          p_new_product_name?: string | null
+          p_new_product_category_id?: string | null
+          p_new_product_note?: string | null
+        }
+        Returns: string
+      }
+      remove_inventory_item: {
+        Args: {
+          p_box_id: string
+          p_product_id: string
+          p_quantity: number
+        }
+        Returns: undefined
+      }
     }
   }
 }
