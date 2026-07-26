@@ -1,0 +1,5 @@
+dist
+coverage
+
+# vom Nutzer verfasst, Original-Formatierung nicht per Prettier anfassen
+Aufgabenstellung_storage_app.md
