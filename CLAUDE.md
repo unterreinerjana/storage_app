@@ -70,7 +70,9 @@ Details siehe `Aufgabenstellung_storage_app.md`.
   Migration in der PR-Beschreibung vermerken, welcher SQL-Befehl manuell im
   Supabase-Dashboard/CLI auszuführen ist.
 - Umgebungsvariablen (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) kommen aus
-  GitHub-Repository-Variablen/-Secrets, niemals hartkodiert.
+  GitHub-Repository-Variablen (Settings → Secrets and variables → Actions →
+  Variables), niemals hartkodiert. Beide Werte sind bewusst keine Secrets,
+  siehe Abschnitt "Sicherheit" oben.
 
 ## Was NICHT ohne Rücksprache getan werden soll
 
