@@ -47,6 +47,17 @@ export function useBox(boxId: string | undefined) {
   })
 }
 
+// Für den QR-/Manuell-Scan: prüft nur, ob die ID existiert (kein Fehler bei 0 Treffern).
+export async function boxExists(boxId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('boxes')
+    .select('id')
+    .eq('id', boxId)
+    .maybeSingle()
+  if (error) throw error
+  return data !== null
+}
+
 export interface CreateBoxInput {
   roomId: string
   roomCode: string

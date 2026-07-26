@@ -1,0 +1,14 @@
+.scan-cta {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.5rem;
+  margin: 1rem 0;
+  text-align: center;
+  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: light-dark(#ffffff, #16171d);
+  background: #8a5a3b;
+  border-radius: 0.5rem;
+}

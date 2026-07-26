@@ -4,6 +4,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './app/AppLayout'
 import { AuthProvider } from './features/auth/AuthProvider'
@@ -18,6 +19,14 @@ import { SearchPage } from './features/search/SearchPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { StartPage } from './features/start/StartPage'
 import { logSupabaseError } from './lib/logSupabaseError'
+
+// Eigener Chunk: die Scan-Bibliothek (inkl. WASM-Decoder-Unterbau) soll nicht
+// auf jeder Seite mitgeladen werden, sondern erst beim tatsächlichen Scannen.
+const ScanPage = lazy(() =>
+  import('./features/scan/ScanPage').then((module) => ({
+    default: module.ScanPage,
+  })),
+)
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -43,6 +52,14 @@ function App() {
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
                 <Route path="/" element={<StartPage />} />
+                <Route
+                  path="/scan"
+                  element={
+                    <Suspense fallback={<p>Lädt…</p>}>
+                      <ScanPage />
+                    </Suspense>
+                  }
+                />
                 <Route path="/raeume" element={<RoomsPage />} />
                 <Route path="/raeume/neu" element={<NewRoomPage />} />
                 <Route path="/raeume/:roomId" element={<RoomDetailPage />} />

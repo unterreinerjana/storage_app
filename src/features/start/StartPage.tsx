@@ -1,11 +1,14 @@
+import { Link } from 'react-router'
+import './StartPage.css'
+
 export function StartPage() {
   return (
     <main>
       <h1>Lager &amp; Kartons</h1>
-      <p>
-        Willkommen zurück. Der QR-Scan und weitere Schnellzugriffe folgen in
-        Kürze.
-      </p>
+      <Link to="/scan" className="scan-cta">
+        QR-Code scannen
+      </Link>
+      <p>Weitere Schnellzugriffe folgen in Kürze.</p>
     </main>
   )
 }
