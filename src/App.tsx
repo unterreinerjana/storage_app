@@ -1,15 +1,37 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './app/AppLayout'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { LoginPage } from './features/auth/LoginPage'
 import { RequireAuth } from './features/auth/RequireAuth'
+import { BoxDetailPage } from './features/boxes/BoxDetailPage'
+import { NewBoxPage } from './features/boxes/NewBoxPage'
+import { NewRoomPage } from './features/rooms/NewRoomPage'
+import { RoomDetailPage } from './features/rooms/RoomDetailPage'
 import { RoomsPage } from './features/rooms/RoomsPage'
 import { SearchPage } from './features/search/SearchPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { StartPage } from './features/start/StartPage'
+import { logSupabaseError } from './lib/logSupabaseError'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) =>
+      logSupabaseError(`Query ${JSON.stringify(query.queryKey)}`, error),
+  }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) =>
+      logSupabaseError(
+        `Mutation ${mutation.options.mutationKey ? JSON.stringify(mutation.options.mutationKey) : mutation.mutationId}`,
+        error,
+      ),
+  }),
+})
 
 function App() {
   return (
@@ -22,6 +44,10 @@ function App() {
               <Route element={<AppLayout />}>
                 <Route path="/" element={<StartPage />} />
                 <Route path="/raeume" element={<RoomsPage />} />
+                <Route path="/raeume/neu" element={<NewRoomPage />} />
+                <Route path="/raeume/:roomId" element={<RoomDetailPage />} />
+                <Route path="/kartons/neu" element={<NewBoxPage />} />
+                <Route path="/kartons/:boxId" element={<BoxDetailPage />} />
                 <Route path="/suche" element={<SearchPage />} />
                 <Route path="/einstellungen" element={<SettingsPage />} />
               </Route>
