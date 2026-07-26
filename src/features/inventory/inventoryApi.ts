@@ -131,6 +131,29 @@ export function useAddItem() {
   })
 }
 
+// Wirkt auf Produktebene, nicht auf einen einzelnen Karton: das Produkt kann
+// in mehreren Kartons gleichzeitig liegen, daher wird nach jeder Kartons-
+// Ansicht ungültig gemacht statt nur nach einer bestimmten boxId.
+export function useDeleteProduct() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['products', 'delete'],
+    mutationFn: async (productId: string): Promise<void> => {
+      const { error } = await supabase.rpc('delete_product', {
+        p_product_id: productId,
+      })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['boxInventory'] })
+      queryClient.invalidateQueries({ queryKey: ['boxFormerContents'] })
+      queryClient.invalidateQueries({ queryKey: ['products'] })
+      queryClient.invalidateQueries({ queryKey: ['searchIndex'] })
+    },
+  })
+}
+
 export interface RemoveItemInput {
   boxId: string
   productId: string

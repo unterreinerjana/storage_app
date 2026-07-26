@@ -167,6 +167,10 @@ export interface Database {
         }
         Returns: undefined
       }
+      delete_product: {
+        Args: { p_product_id: string }
+        Returns: undefined
+      }
     }
   }
 }

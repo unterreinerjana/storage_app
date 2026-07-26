@@ -1,16 +1,13 @@
-import Fuse from 'fuse.js'
+import { fuzzySearchByName } from '../../lib/fuzzySearchByName'
 import type { Product } from './productsApi'
 
-// Findet auch ähnliche Schreibweisen und Teile eines Namens, z.B. "Schlaf" -> "Schlafsack".
+// Für Vorschläge beim Einlagern: anders als die allgemeine Fuzzy-Suche zeigt
+// eine leere Eingabe hier bewusst keine Vorschläge (statt aller Produkte).
 export function searchProducts(
   products: Product[],
   query: string,
   limit = 5,
 ): Product[] {
   if (query.trim() === '') return []
-  const fuse = new Fuse(products, { keys: ['name'], threshold: 0.4 })
-  return fuse
-    .search(query)
-    .slice(0, limit)
-    .map((result) => result.item)
+  return fuzzySearchByName(products, query).slice(0, limit)
 }

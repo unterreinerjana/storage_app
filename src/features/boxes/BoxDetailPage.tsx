@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { useCategories } from '../categories/categoriesApi'
 import { AddItemForm } from '../inventory/AddItemForm'
+import { DeleteProductControl } from '../inventory/DeleteProductControl'
 import {
   useBoxFormerContents,
   useBoxInventory,
@@ -118,6 +119,10 @@ export function BoxDetailPage() {
                     boxId={box.id}
                     productId={item.productId}
                     currentQuantity={item.quantity}
+                  />{' '}
+                  <DeleteProductControl
+                    productId={item.productId}
+                    productName={item.name}
                   />
                 </li>
               ))}
@@ -141,7 +146,11 @@ export function BoxDetailPage() {
                 {formerContents.map((product) => (
                   <li key={product.productId}>
                     {product.name} (
-                    {categoryNameById.get(product.categoryId) ?? '—'})
+                    {categoryNameById.get(product.categoryId) ?? '—'}){' '}
+                    <DeleteProductControl
+                      productId={product.productId}
+                      productName={product.name}
+                    />
                   </li>
                 ))}
               </ul>

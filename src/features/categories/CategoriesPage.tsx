@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { isForeignKeyViolation } from '../../lib/postgresErrors'
 import {
   useCategories,
   useCreateCategory,
@@ -6,15 +7,6 @@ import {
   useUpdateCategory,
   type Category,
 } from './categoriesApi'
-
-function isForeignKeyViolation(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === '23503'
-  )
-}
 
 function CategoryRow({ category }: { category: Category }) {
   const [editing, setEditing] = useState(false)

@@ -1,16 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { isUniqueViolation } from '../../lib/postgresErrors'
 import { suggestRoomCode } from '../../lib/roomCode'
 import { useCreateRoom } from './roomsApi'
-
-function isDuplicateCodeError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === '23505'
-  )
-}
 
 export function NewRoomPage() {
   const [name, setName] = useState('')
@@ -71,7 +63,7 @@ export function NewRoomPage() {
         </p>
         {createRoom.isError && (
           <p role="alert">
-            {isDuplicateCodeError(createRoom.error)
+            {isUniqueViolation(createRoom.error)
               ? 'Dieser Code wird bereits verwendet. Bitte einen anderen wählen.'
               : 'Raum konnte nicht angelegt werden.'}
           </p>
