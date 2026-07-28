@@ -63,6 +63,30 @@ export function useUpdateCategory() {
   })
 }
 
+export function useReassignCategoryProducts() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['categories', 'reassignProducts'],
+    mutationFn: async (input: {
+      fromCategoryId: string
+      toCategoryId: string
+    }): Promise<void> => {
+      const { error } = await supabase
+        .from('products')
+        .update({ category_id: input.toCategoryId })
+        .eq('category_id', input.fromCategoryId)
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['boxInventory'] })
+      queryClient.invalidateQueries({ queryKey: ['boxFormerContents'] })
+      queryClient.invalidateQueries({ queryKey: ['products'] })
+      queryClient.invalidateQueries({ queryKey: ['searchIndex'] })
+    },
+  })
+}
+
 export function useDeleteCategory() {
   const queryClient = useQueryClient()
 

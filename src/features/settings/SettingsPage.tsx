@@ -20,6 +20,16 @@ export function SettingsPage() {
             Kategorien verwalten
           </Link>
         </li>
+        <li>
+          <Link to="/kartons/qr-export" className="nav-row">
+            Alle QR-Codes als PDF
+          </Link>
+        </li>
+        <li>
+          <Link to="/feedback" className="nav-row">
+            Feedback geben
+          </Link>
+        </li>
       </ul>
       <button
         type="button"

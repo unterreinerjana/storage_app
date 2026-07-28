@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Link, useParams } from 'react-router'
 import { useCategories } from '../categories/categoriesApi'
 import { AddItemForm } from '../inventory/AddItemForm'
 import { DeleteProductControl } from '../inventory/DeleteProductControl'
@@ -9,8 +9,9 @@ import {
 } from '../inventory/inventoryApi'
 import { RemoveItemControl } from '../inventory/RemoveItemControl'
 import { generateBoxQrDataUrl } from '../../lib/qrcode/generateBoxQrDataUrl'
-import { useRoom } from '../rooms/roomsApi'
-import { useBox } from './boxesApi'
+import { useRoom, useRooms } from '../rooms/roomsApi'
+import { useBox, useUpdateBox } from './boxesApi'
+import { DeleteBoxControl } from './DeleteBoxControl'
 
 function useBoxQrCode(boxId: string | undefined) {
   const [result, setResult] = useState<{
@@ -40,12 +41,36 @@ export function BoxDetailPage() {
   const { boxId } = useParams<{ boxId: string }>()
   const { data: box, isPending: boxPending, error: boxError } = useBox(boxId)
   const { data: room } = useRoom(box?.room_id)
+  const { data: rooms } = useRooms()
   const qrDataUrl = useBoxQrCode(box?.id)
   const { data: categories } = useCategories()
   const { data: inventory, isPending: inventoryPending } =
     useBoxInventory(boxId)
   const { data: formerContents } = useBoxFormerContents(boxId)
   const [showAddForm, setShowAddForm] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [labelInput, setLabelInput] = useState('')
+  const [roomIdInput, setRoomIdInput] = useState('')
+  const updateBox = useUpdateBox()
+
+  function startEditing() {
+    if (!box) return
+    setLabelInput(box.label)
+    setRoomIdInput(box.room_id)
+    setEditing(true)
+  }
+
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!box) return
+    await updateBox.mutateAsync({
+      id: box.id,
+      label: labelInput,
+      roomId: roomIdInput,
+      previousRoomId: box.room_id,
+    })
+    setEditing(false)
+  }
 
   const categoryNameById = useMemo(
     () =>
@@ -62,18 +87,82 @@ export function BoxDetailPage() {
 
       {box && (
         <>
-          <h1>{box.label}</h1>
           <p>
-            ID: {box.id}
-            <br />
-            Raum: {room?.name ?? '…'}
-            {box.location_detail && (
-              <>
-                <br />
-                Position: {box.location_detail}
-              </>
-            )}
+            <Link to={`/raeume/${box.room_id}`}>
+              ← Zurück zu {room?.name ?? 'Raum'}
+            </Link>
           </p>
+
+          {editing ? (
+            <form onSubmit={handleSave}>
+              <p>
+                <label htmlFor="box-edit-label">Bezeichnung</label>
+                <br />
+                <input
+                  id="box-edit-label"
+                  type="text"
+                  required
+                  value={labelInput}
+                  onChange={(event) => setLabelInput(event.target.value)}
+                />
+              </p>
+              <p>
+                <label htmlFor="box-edit-room">Raum</label>
+                <br />
+                <select
+                  id="box-edit-room"
+                  required
+                  value={roomIdInput}
+                  onChange={(event) => setRoomIdInput(event.target.value)}
+                >
+                  {rooms?.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </p>
+              {updateBox.isError && (
+                <p role="alert">Karton konnte nicht gespeichert werden.</p>
+              )}
+              <p>
+                <button type="submit" disabled={updateBox.isPending}>
+                  Speichern
+                </button>{' '}
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setEditing(false)}
+                >
+                  Abbrechen
+                </button>
+              </p>
+            </form>
+          ) : (
+            <>
+              <h1>{box.label}</h1>
+              <p>
+                ID: {box.id}
+                <br />
+                Raum: {room?.name ?? '…'}
+                {box.location_detail && (
+                  <>
+                    <br />
+                    Position: {box.location_detail}
+                  </>
+                )}
+              </p>
+              <p>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={startEditing}
+                >
+                  Bearbeiten
+                </button>
+              </p>
+            </>
+          )}
 
           <div className="print-area">
             {qrDataUrl && (
@@ -160,6 +249,13 @@ export function BoxDetailPage() {
               </ul>
             </>
           )}
+
+          <h2>Karton löschen</h2>
+          <DeleteBoxControl
+            boxId={box.id}
+            boxLabel={box.label}
+            roomId={box.room_id}
+          />
         </>
       )}
     </main>

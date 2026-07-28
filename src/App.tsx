@@ -13,6 +13,7 @@ import { RequireAuth } from './features/auth/RequireAuth'
 import { BoxDetailPage } from './features/boxes/BoxDetailPage'
 import { NewBoxPage } from './features/boxes/NewBoxPage'
 import { CategoriesPage } from './features/categories/CategoriesPage'
+import { FeedbackPage } from './features/feedback/FeedbackPage'
 import { RecentActivityPage } from './features/history/RecentActivityPage'
 import { NewRoomPage } from './features/rooms/NewRoomPage'
 import { RoomDetailPage } from './features/rooms/RoomDetailPage'
@@ -27,6 +28,15 @@ import { logSupabaseError } from './lib/logSupabaseError'
 const ScanPage = lazy(() =>
   import('./features/scan/ScanPage').then((module) => ({
     default: module.ScanPage,
+  })),
+)
+
+// Eigener Chunk: jsPDF bringt schwere transitive Abhängigkeiten mit
+// (html2canvas, dompurify), die nur beim tatsächlichen PDF-Export gebraucht
+// werden.
+const QrExportPage = lazy(() =>
+  import('./features/boxes/QrExportPage').then((module) => ({
+    default: module.QrExportPage,
   })),
 )
 
@@ -66,11 +76,20 @@ function App() {
                 <Route path="/raeume/neu" element={<NewRoomPage />} />
                 <Route path="/raeume/:roomId" element={<RoomDetailPage />} />
                 <Route path="/kartons/neu" element={<NewBoxPage />} />
+                <Route
+                  path="/kartons/qr-export"
+                  element={
+                    <Suspense fallback={<p>Lädt…</p>}>
+                      <QrExportPage />
+                    </Suspense>
+                  }
+                />
                 <Route path="/kartons/:boxId" element={<BoxDetailPage />} />
                 <Route path="/suche" element={<SearchPage />} />
                 <Route path="/kategorien" element={<CategoriesPage />} />
                 <Route path="/verlauf" element={<RecentActivityPage />} />
                 <Route path="/einstellungen" element={<SettingsPage />} />
+                <Route path="/feedback" element={<FeedbackPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

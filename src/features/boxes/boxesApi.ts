@@ -99,3 +99,54 @@ export function useCreateBox() {
     },
   })
 }
+
+export interface UpdateBoxInput {
+  id: string
+  label?: string
+  roomId?: string
+  previousRoomId: string
+}
+
+export function useUpdateBox() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['boxes', 'update'],
+    mutationFn: async (input: UpdateBoxInput): Promise<Box> => {
+      const { data, error } = await supabase
+        .from('boxes')
+        .update({
+          ...(input.label !== undefined && { label: input.label }),
+          ...(input.roomId !== undefined && { room_id: input.roomId }),
+        })
+        .eq('id', input.id)
+        .select('id, room_id, label, location_detail')
+        .single()
+      if (error) throw error
+      return data
+    },
+    onSuccess: (box, input) => {
+      queryClient.invalidateQueries({ queryKey: ['boxes', 'all'] })
+      queryClient.invalidateQueries({ queryKey: ['boxes', 'detail', box.id] })
+      queryClient.invalidateQueries({ queryKey: ['boxes', input.previousRoomId] })
+      queryClient.invalidateQueries({ queryKey: ['boxes', box.room_id] })
+    },
+  })
+}
+
+export function useDeleteBox() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationKey: ['boxes', 'delete'],
+    mutationFn: async (input: { id: string; roomId: string }): Promise<void> => {
+      const { error } = await supabase.from('boxes').delete().eq('id', input.id)
+      if (error) throw error
+    },
+    onSuccess: (_data, input) => {
+      queryClient.invalidateQueries({ queryKey: ['boxes', 'all'] })
+      queryClient.invalidateQueries({ queryKey: ['boxes', 'detail', input.id] })
+      queryClient.invalidateQueries({ queryKey: ['boxes', input.roomId] })
+    },
+  })
+}

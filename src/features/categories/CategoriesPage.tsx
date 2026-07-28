@@ -4,16 +4,29 @@ import {
   useCategories,
   useCreateCategory,
   useDeleteCategory,
+  useReassignCategoryProducts,
   useUpdateCategory,
   type Category,
 } from './categoriesApi'
 
-function CategoryRow({ category }: { category: Category }) {
+function CategoryRow({
+  category,
+  allCategories,
+}: {
+  category: Category
+  allCategories: Category[]
+}) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(category.name)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const otherCategories = allCategories.filter((c) => c.id !== category.id)
+  const [reassigning, setReassigning] = useState(false)
+  const [reassignTargetId, setReassignTargetId] = useState(
+    otherCategories[0]?.id ?? '',
+  )
   const updateCategory = useUpdateCategory()
   const deleteCategory = useDeleteCategory()
+  const reassignProducts = useReassignCategoryProducts()
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -26,10 +39,33 @@ function CategoryRow({ category }: { category: Category }) {
     try {
       await deleteCategory.mutateAsync(category.id)
     } catch (error) {
+      if (!isForeignKeyViolation(error)) {
+        setDeleteError('Kategorie konnte nicht gelöscht werden.')
+        return
+      }
+      if (otherCategories.length === 0) {
+        setDeleteError(
+          'Diese Kategorie wird noch verwendet. Lege zuerst eine weitere Kategorie an, um ihre Produkte dorthin zu verschieben.',
+        )
+        return
+      }
+      setReassigning(true)
+    }
+  }
+
+  async function handleReassignAndDelete(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setDeleteError(null)
+    try {
+      await reassignProducts.mutateAsync({
+        fromCategoryId: category.id,
+        toCategoryId: reassignTargetId,
+      })
+      await deleteCategory.mutateAsync(category.id)
+      setReassigning(false)
+    } catch {
       setDeleteError(
-        isForeignKeyViolation(error)
-          ? 'Diese Kategorie wird noch von mindestens einem Produkt verwendet und kann daher nicht gelöscht werden.'
-          : 'Kategorie konnte nicht gelöscht werden.',
+        'Produkte verschieben oder Kategorie löschen fehlgeschlagen.',
       )
     }
   }
@@ -78,6 +114,40 @@ function CategoryRow({ category }: { category: Category }) {
         Löschen
       </button>
       {deleteError && <p role="alert">{deleteError}</p>}
+
+      {reassigning && (
+        <form onSubmit={handleReassignAndDelete}>
+          <p>
+            „{category.name}“ wird noch von mindestens einem Produkt
+            verwendet. Wähle eine Kategorie, in die diese Produkte
+            verschoben werden sollen, bevor „{category.name}“ gelöscht wird:
+          </p>
+          <select
+            value={reassignTargetId}
+            onChange={(event) => setReassignTargetId(event.target.value)}
+          >
+            {otherCategories.map((other) => (
+              <option key={other.id} value={other.id}>
+                {other.name}
+              </option>
+            ))}
+          </select>{' '}
+          <button
+            type="submit"
+            className="btn-danger"
+            disabled={reassignProducts.isPending || deleteCategory.isPending}
+          >
+            Produkte verschieben und Kategorie löschen
+          </button>{' '}
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setReassigning(false)}
+          >
+            Abbrechen
+          </button>
+        </form>
+      )}
     </li>
   )
 }
@@ -107,7 +177,11 @@ export function CategoriesPage() {
       {categories && categories.length > 0 && (
         <ul>
           {categories.map((category) => (
-            <CategoryRow key={category.id} category={category} />
+            <CategoryRow
+              key={category.id}
+              category={category}
+              allCategories={categories}
+            />
           ))}
         </ul>
       )}

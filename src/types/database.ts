@@ -136,6 +136,30 @@ export interface Database {
         }
         Relationships: []
       }
+      feedback: {
+        Row: {
+          id: string
+          message: string
+          done: boolean
+          created_at: string
+          done_at: string | null
+        }
+        Insert: {
+          id?: string
+          message: string
+          done?: boolean
+          created_at?: string
+          done_at?: string | null
+        }
+        Update: {
+          id?: string
+          message?: string
+          done?: boolean
+          created_at?: string
+          done_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       box_former_contents: {
